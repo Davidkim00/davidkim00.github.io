@@ -25,6 +25,9 @@ self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('hardware-study-') && key !== cacheName).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || !urls.has(event.request.url)) return;
-  event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(event.request)) || fetch(event.request)));
+  const resource = new URL(event.request.url);
+  resource.hash = '';
+  if (event.request.mode === 'navigate') resource.search = '';
+  if (event.request.method !== 'GET' || !urls.has(resource.href)) return;
+  event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(resource.href)) || fetch(event.request)));
 });
